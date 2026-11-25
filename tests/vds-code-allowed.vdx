@@ -1,0 +1,6 @@
+# allow_code evaluates saved expressions; types still come only from the type map
+
+option global allow_code True
+allow-error unknown type
+allow-error unknown column class
+open-file tests/vds/code.vds

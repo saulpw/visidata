@@ -2,7 +2,7 @@
 
 import json
 
-from visidata import vd, VisiData, JsonSheet, Progress, IndexSheet, SettableColumn, ItemColumn, ExprColumn
+from visidata import vd, VisiData, JsonSheet, Progress, IndexSheet, Column, SettableColumn, ItemColumn, ExprColumn, anytype
 
 
 NL='\n'
@@ -71,6 +71,15 @@ def save_vds(vd, p, *sheets):
                     fp.write(json.dumps(d, default=str)+NL)
 
 
+def vdsType(typename):
+    'Return the registered type named *typename*, or anytype.'
+    for t in vd.typemap:
+        if getattr(t, '__name__', None) == typename:
+            return t
+    vd.warning(f'unknown type {typename!r}')
+    return anytype
+
+
 class VdsIndexSheet(IndexSheet):
     stackRestored = False
 
@@ -126,7 +135,21 @@ class VdsSheet(JsonSheet):
                     d['expr'] = d.get('key', d['name'])
                 key = d.pop('key', d['name'])
 
-                c = vd.getGlobals()[classname](d.pop('name'), sheet=self)
+                cls = vd.getGlobals().get(classname)
+                if not (isinstance(cls, type) and issubclass(cls, Column)):
+                    vd.warning(f'{d["name"]}: unknown column class {classname!r}; loading saved values')
+                    cls = ItemColumn
+                    d['expr'] = key
+                elif issubclass(cls, ExprColumn) and not self.allowCode():
+                    vd.warning(f'{d["name"]}: not evaluating saved expression; set allow_code to evaluate')
+                    cls = ItemColumn
+                    d['expr'] = key
+
+                for k in ('type', 'typestr'):
+                    if k in d:
+                        d['type'] = vdsType(d.pop(k))
+
+                c = cls(d.pop('name'), sheet=self)
                 self.addColumn(c)
                 self.colnames[key] = c
                 self._knownKeys.add(key)

@@ -1,0 +1,8 @@
+#{"name": "code"}
+#{"name": "a", "col": "Column", "type": "int"}
+#{"name": "b", "col": "ExprColumn", "expr": "a*100"}
+#{"name": "c", "col": "Column", "typestr": "eval"}
+#{"name": "d", "col": "Column", "type": "eval"}
+#{"name": "e", "col": "len"}
+{"a": 1, "b": 2, "c": "1+1", "d": "2+2", "e": "x"}
+{"a": 2, "b": 4, "c": "1+2", "d": "2+3", "e": "y"}

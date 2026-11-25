@@ -1,0 +1,8 @@
+name	width	type	fmtstr	value	aggregators	sortorder
+OrderDate	18	date	%Y-%m-%d	2016-01-06		
+Region	9			East		
+Rep	10			Jones		
+Item	9			Pencil		
+Units	7	int		95		
+Unit_Cost	11	float		1.99		
+Total	9	float		189.05		

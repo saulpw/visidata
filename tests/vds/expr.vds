@@ -1,0 +1,5 @@
+#{"name": "expr"}
+#{"name": "a", "col": "Column", "type": "int"}
+#{"name": "b", "col": "ExprColumn", "expr": "a*100"}
+{"a": 1, "b": 2}
+{"a": 2, "b": 4}

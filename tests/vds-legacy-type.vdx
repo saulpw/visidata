@@ -1,0 +1,4 @@
+# legacy "type" key and saved types restore through the type map
+
+open-file sample_data/sample.vds
+columns-sheet
