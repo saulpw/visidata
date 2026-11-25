@@ -17,4 +17,6 @@ You can expect an acknowledgement within a week.  We coordinate a fix and a patc
 
 ## Scope
 
-VisiData opens files with many third-party loaders.  Some formats execute code by design when loaded (Python pickle, for example); loaders for those formats are gated behind options that default to off.  Opening a file with such an option enabled is trusting that file.
+VisiData opens files with many third-party loaders.  Opening a data file with default options should never run code from it; if it can, please report it.  Formats that can carry code (Python pickle, the column expressions in a `.vds`) don't run it unless the `allow_code` option is set.  `--allow-code` on the command line applies to every file opened in that session.  Setting it means trusting those files.
+
+These are code by design and out of scope: `.visidatarc` and other config files, plugins, and replaying a command log (`.vd`, `.vdj`, `.vdx`) with `-p`/`--play`.  Opening a command log without replaying it runs nothing.
