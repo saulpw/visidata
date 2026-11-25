@@ -188,6 +188,8 @@ def itemsetter(i):
     return g
 
 
+vd.option('npy_allow_pickle', False, 'deprecated; use allow_code')
+vd.option('pandas_allow_pickle', False, 'deprecated; use allow_code')
 vd.optalias('force_valid_colnames', 'clean_names')
 vd.optalias('dir_recurse', 'dir_depth', 100000)
 vd.optalias('confirm_overwrite', 'overwrite', 'confirm')

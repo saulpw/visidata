@@ -6,6 +6,22 @@ from visidata import VisiData, vd, Path, BaseSheet, TableSheet, TextSheet, Setta
 
 
 vd.option('filetype', '', 'input filetype; overrides file extension', replay=True)
+vd.option('allow_code', False, 'allow opened files to run code they contain (unsafe with untrusted files)')
+
+
+@BaseSheet.api
+def allowCode(sheet, deprecated_opt=''):
+    'Return True if *sheet* may run code from its source, per options.allow_code on it or any of its sources, or the deprecated loader-specific *deprecated_opt*.'
+    src = sheet
+    while isinstance(src, (BaseSheet, Path)):
+        if src.options.allow_code:
+            return True
+        src = getattr(src, 'source', None)
+    if deprecated_opt and sheet.options[deprecated_opt]:
+        vd.deprecated_warn(deprecated_opt, '3.6', 'allow_code')
+        return True
+    return False
+
 
 vd.stdinSource = None  # Path('-') with piped fp, set in main()
 
