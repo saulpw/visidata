@@ -8,6 +8,8 @@ def open_vdsql(vd, p, filetype=None):
     import visidata.apps.vdsql
     return vd.open_vdsql(p)
 
+open_vdsql.opensUrls = True
+
 
 @VisiData.api
 def open_git(vd, p):
