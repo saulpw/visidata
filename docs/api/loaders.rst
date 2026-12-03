@@ -115,6 +115,8 @@ By default, a Sheet has one Column which just displays a string representation o
 So the above example is a good starting point for any loader; just get the rows however they come most easily from the source, and launch ``vd`` with a sample dataset in that format.
 Then use :kbd:`Ctrl+Y` to explore the resulting Python object, to find what attributes to show on the sheet.
 
+If the format can carry code (pickle, embedded expressions, macros), check ``self.allowCode()`` before running any of it, and refuse or load plain values otherwise.  It is True only when the user sets the ``allow_code`` option, so opening a file with default options never runs code from it.
+
 reload()
 ~~~~~~~~
 

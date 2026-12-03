@@ -69,6 +69,11 @@ Example
     c = SpecialColumn('field1', expr='field1_key')
     sheet.addColumn(c)
 
+Saved columns and code
+~~~~~~~~~~~~~~~~~~~~~~
+
+A ``.vds`` file saves each column's class name and its ``__getstate__`` attributes, and opening the file restores any Column subclass in the global namespace with those attributes.  A ``.vds`` file can come from anyone, so a column class must not evaluate or execute a string attribute restored this way (as ``ExprColumn`` does with ``expr``) unless ``sheet.allowCode()`` is True.  The ``.vds`` loader handles ``ExprColumn`` and its subclasses; a plugin column class that evaluates its own attributes has to check ``allowCode()`` itself, in ``__setstate__`` or before evaluating.
+
 
 Column Subclasses
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
