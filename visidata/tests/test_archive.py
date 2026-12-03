@@ -1,8 +1,13 @@
 import gzip
 import tarfile
+import zipfile
+
+import pytest
 
 import visidata
-from visidata.loaders.archive import TarSheet
+from visidata import vd
+from visidata.errors import ExpectedException
+from visidata.loaders.archive import TarSheet, ZipSheet
 
 
 def _load(vs):
@@ -31,3 +36,23 @@ def test_nested_tar_member_csv_gz(tmp_path, monkeypatch):  #3212
     vs = _load(inner_sheet.openRow(inner_sheet.rows[0]))
     assert [c.name for c in vs.visibleCols] == ['a', 'b']
     assert len(vs.rows) == 2
+
+
+
+@pytest.mark.parametrize('member', ['existing.txt', '../existing.txt', 'sub/../existing.txt'])
+def test_extract_zip_no_overwrite(tmp_path, monkeypatch, member):
+    monkeypatch.setattr(vd, 'execAsync', lambda func, *args, sheet=None, **kwargs: func(*args, **kwargs))
+    monkeypatch.setattr(vd.options, 'overwrite', 'n')
+    dest = tmp_path/'dest'
+    dest.mkdir()
+    (dest/'existing.txt').write_bytes(b'sentinel\n')
+    with zipfile.ZipFile(tmp_path/'in.zip', 'w') as zf:
+        zf.writestr(member, b'ZIP content\n')
+        zf.writestr('new.txt', b'new\n')
+    vs = _load(ZipSheet('in', source=visidata.Path(str(tmp_path/'in.zip'))))
+    vs.extract(vs.rows[1], path=visidata.Path(str(dest)))
+    assert (dest/'new.txt').read_bytes() == b'new\n'
+    with pytest.raises(ExpectedException):
+        vs.extract(vs.rows[0], path=visidata.Path(str(dest)))
+    assert (dest/'existing.txt').read_bytes() == b'sentinel\n'
+    assert not (dest/'sub').exists()
