@@ -12,13 +12,13 @@ def progressStatus(sheet):
 @GitSheet.property
 def branchStatus(sheet):
     if hasattr(sheet.gitRootSheet, 'branch'):
-        return '%s%s' % (sheet.rootSheet.branch, sheet.rootSheet.remotediff)
+        return '%s%s' % (sheet.gitRootSheet.branch, sheet.gitRootSheet.remotediff)
     return ''
 
 
 @GitSheet.api
 def gitInProgress(sheet):
-    p = sheet.gitPath
+    p = sheet.gitRootPath
     if not p:
         return 'no repo'
     if (p/'rebase-merge').exists() or (p/'rebase-apply/rebasing').exists():
