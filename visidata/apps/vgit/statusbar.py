@@ -23,12 +23,12 @@ def gitInProgress(sheet):
         return 'no repo'
     if (p/'rebase-merge').exists() or (p/'rebase-apply/rebasing').exists():
         return 'rebasing'
-    elif p/'rebase-apply'.exists():
+    elif (p/'rebase-apply').exists():
         return 'applying'
-    elif p/'CHERRY_PICK_HEAD'.exists():
+    elif (p/'CHERRY_PICK_HEAD').exists():
         return 'cherry-picking'
-    elif p/'MERGE_HEAD'.exists():
+    elif (p/'MERGE_HEAD').exists():
         return 'merging'
-    elif p/'BISECT_LOG'.exists():
+    elif (p/'BISECT_LOG').exists():
         return 'bisecting'
     return ''
