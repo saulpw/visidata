@@ -24,7 +24,7 @@ def orderBy(sheet, *cols, reverse=False, change_column=False, save_cmd_input=Tru
     if input:
         sheet._ordering = order_from_string(sheet, input)
         sheet.sort()
-        if save_cmd_input:
+        if save_cmd_input and vd.activeCommand:
             vd.activeCommand.input = order_string(sheet)
         return
 
@@ -51,7 +51,7 @@ def orderBy(sheet, *cols, reverse=False, change_column=False, save_cmd_input=Tru
 
     if do_sort:
         sheet.sort()
-    if save_cmd_input:
+    if save_cmd_input and vd.activeCommand:
         vd.activeCommand.input = order_string(sheet)
 
 class Reversor:
