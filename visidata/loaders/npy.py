@@ -11,14 +11,13 @@ def open_npy(vd, p):
 def open_npz(vd, p):
     return NpzSheet(p.base_stem, source=p)
 
-vd.option('npy_allow_pickle', False, 'numpy allow unpickling objects (unsafe)')
 vd.option('npy_matrix_enumerate', False, 'enumerate matrix rows and columns')
 
 class NpySheet(Sheet):
     def iterload(self):
         numpy = vd.importExternal('numpy')
         if not hasattr(self, 'npy'):
-            self.npy = numpy.load(str(self.source), encoding='bytes', allow_pickle=bool(self.options.npy_allow_pickle))
+            self.npy = numpy.load(str(self.source), encoding='bytes', allow_pickle=self.allowCode('npy_allow_pickle'))
         self.reloadCols()
         transpose = len(self.npy.shape)==1 and not bool(self.npy.dtype.names)
         if transpose:
@@ -79,7 +78,7 @@ class NpzSheet(vd.ZipSheet):
 
     def iterload(self):
         numpy = vd.importExternal('numpy')
-        self.npz = numpy.load(str(self.source), encoding='bytes', allow_pickle=bool(self.options.npy_allow_pickle))
+        self.npz = numpy.load(str(self.source), encoding='bytes', allow_pickle=self.allowCode('npy_allow_pickle'))
         yield from Progress(self.npz.items())
 
     def openRow(self, row):
@@ -125,6 +124,6 @@ def save_npy(vd, p, sheet):
 
     arr = np.array(data, dtype=dtype)
     with p.open_bytes(mode='w') as outf:
-        np.save(outf, arr, allow_pickle=bool(sheet.options.npy_allow_pickle))
+        np.save(outf, arr)
 
 vd.addGlobals(NpySheet=NpySheet, NpzSheet=NpzSheet)

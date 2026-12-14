@@ -219,8 +219,13 @@ vd.threads = [_annotate_thread(threading.current_thread(), 0)]
 def execSync(vd, func, *args, sheet=None, **kwargs):
     'Execute ``func(*args, **kwargs)`` in this thread (synchronously). A drop-in substitute for vd.execAsync.'
     kwargs.pop('_readonly', None)  #3103
-    vd.callNoExceptions(func, *args, **kwargs)
     t = threading.current_thread()
+    t.exception = None
+    try:
+        func(*args, **kwargs)
+    except Exception as e:
+        t.exception = e
+        vd.exceptionCaught(e)
     t.sheet = sheet or vd.activeSheet
     return t
 

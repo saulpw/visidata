@@ -11,6 +11,8 @@ VisiData created these formats that it uses:
 
 All internal formats have comments being lines starting with `#`, so they can all be scripts on unix if they are executable and the first line starts with hash-bang (`#!`).
 
+Command logs are code: replaying one (`vd -p`) runs its commands, including any Python they contain, so replay only command logs you trust.  Opening one without replaying it only shows its commands.
+
 ## .vd
 
 .vd is the original replay format: a TSV save of the Command Log (`g Shift+D`).  Deprecated in favor of .vdj.
@@ -43,3 +45,4 @@ Each sheet retains the data and layout it was saved with, but without any histor
 Use `open-source` (`` ` ``) on any of them to see the index of all sheets in the file.
 Each row is a JSON object keyed by column name; a column whose name repeats an earlier one is keyed `name_2`, `name_3`, etc., with that key saved as `key` in its column metadata.
 A key missing from a row stays missing, so sparse JSON rows keep their shape; an explicit null is saved as null.
+A .vds keeps expression columns, but opening it evaluates them only if the `allow_code` option is set; otherwise they load with their saved values.  Column types load only as registered VisiData types.

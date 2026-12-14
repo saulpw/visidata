@@ -10,7 +10,7 @@ Reports arrive as a GitHub draft advisory (private vulnerability reporting) or b
 
 - Work on a local `sec/<slug>` branch off `develop`.  Never commit an embargoed fix on `develop`, and never push the branch to github before release day: the diff is the disclosure.  Rebase onto `develop` as it moves.  The draft advisory's temporary private fork is the alternative if the branch must leave the machine.
 - TDD as usual.  For code execution bugs, the test asserts the dangerous call never ran (marker file or callable), not just that the result was rejected.
-- Formats that execute code by design (pickle, etc.) get a `<loader>_allow_<thing>` option, default off, checked before the dangerous call (`npy_allow_pickle` is the model).  An option rather than a confirm prompt, so batch mode fails closed too.
+- Formats that can carry code (pickle, `.vds` expressions) check `sheet.allowCode()` (the `allow_code` option, default off) before the dangerous call.  An option rather than a confirm prompt, so batch mode fails closed too.  When saved values exist, load those instead of failing (`.vds`).
 - Vendored code (`visidata/loaders/unzip_http.py`) is fixed here and the patch sent to the upstream project's inbox; the advisory goes on the upstream repo with visidata listed as a second affected package.
 
 ## Drafts

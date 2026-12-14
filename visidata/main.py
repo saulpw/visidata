@@ -2,7 +2,7 @@
 # Usage: $0 [<options>] [<input> ...]
 #        $0 [<options>] --play <cmdlog> [--batch] [-w <waitsecs>] [-o <output>] [field=value ...]
 
-__version__ = '3.5'
+__version__ = '3.5.1'
 __version_info__ = 'saul.pw/VisiData v' + __version__
 
 from copy import copy
@@ -524,11 +524,12 @@ def main_vd():
             vd.replay(vs)
             run()
 
+    savethread = None
     if vd.stackedSheets and (flPipedOutput or args.output) and not args.output_cell:
         outpath = Path(args.output or '-')
         if output_filetype:
             outpath.options.set('filetype', output_filetype, outpath, cmdlog=False)  #1242 -of
-        vd.saveSheets(outpath, vd.activeSheet, confirm_overwrite=not vd.couldOverwrite())
+        savethread = vd.saveSheets(outpath, vd.activeSheet, confirm_overwrite=not vd.couldOverwrite())
 
     if vd.stackedSheets and args.output_cell:
         outfile = vd._stdout if args.output_cell == '-' else open(args.output_cell, 'w')
@@ -541,6 +542,9 @@ def main_vd():
         vd.sync(*saver_threads)
 
     vd._stdout.flush()
+
+    if savethread and savethread.exception:  #3276
+        return 1
 
     return 0
 

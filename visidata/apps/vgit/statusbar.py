@@ -1,4 +1,4 @@
-from .gitsheet import vd, GitSheet
+from .gitsheet import GitSheet
 
 
 GitSheet.options.disp_status_fmt = '{sheet.progressStatus}‹{sheet.branchStatus}› {sheet.name}| '
@@ -12,23 +12,23 @@ def progressStatus(sheet):
 @GitSheet.property
 def branchStatus(sheet):
     if hasattr(sheet.gitRootSheet, 'branch'):
-        return '%s%s' % (sheet.rootSheet.branch, sheet.rootSheet.remotediff)
+        return '%s%s' % (sheet.gitRootSheet.branch, getattr(sheet.gitRootSheet, 'remotediff', ''))
     return ''
 
 
 @GitSheet.api
 def gitInProgress(sheet):
-    p = sheet.gitPath
-    if not p:
+    if not sheet.gitRootPath:
         return 'no repo'
+    p = sheet.gitDir
     if (p/'rebase-merge').exists() or (p/'rebase-apply/rebasing').exists():
         return 'rebasing'
-    elif p/'rebase-apply'.exists():
+    elif (p/'rebase-apply').exists():
         return 'applying'
-    elif p/'CHERRY_PICK_HEAD'.exists():
+    elif (p/'CHERRY_PICK_HEAD').exists():
         return 'cherry-picking'
-    elif p/'MERGE_HEAD'.exists():
+    elif (p/'MERGE_HEAD').exists():
         return 'merging'
-    elif p/'BISECT_LOG'.exists():
+    elif (p/'BISECT_LOG').exists():
         return 'bisecting'
     return ''

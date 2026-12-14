@@ -9,5 +9,7 @@ from visidata import BaseSheet
 BaseSheet.bindkey('go', 'go-home')
 
 # standard half-page movement
+BaseSheet.unbindkey('Ctrl+D')  #3279
+BaseSheet.bindkey('gCtrl+D', 'save-cmdlog')
 BaseSheet.bindkey('Ctrl+D', 'go-pagedown-half')
 BaseSheet.bindkey('Ctrl+U', 'go-pageup-half')

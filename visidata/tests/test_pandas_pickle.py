@@ -28,19 +28,19 @@ def probe(tmp_path):
 
 
 def test_pickle_refused_by_default(probe):
-    vd.options.pandas_allow_pickle = False
     vs = vd.openPath(probe)
     with pytest.raises(Exception):
         vs.reload.__wrapped__(vs)
     assert not called
 
 
-def test_pickle_runs_when_allowed(probe):
-    vd.options.pandas_allow_pickle = True
+@pytest.mark.parametrize('optname', ['allow_code', 'pandas_allow_pickle'])
+def test_pickle_runs_when_allowed(probe, optname):
+    vd.options[optname] = True
     try:
         vs = vd.openPath(probe)
         with pytest.raises(Exception):
             vs.reload.__wrapped__(vs)
         assert called
     finally:
-        vd.options.pandas_allow_pickle = False
+        vd.options[optname] = False

@@ -1,0 +1,6 @@
+# opening a .vds runs no code from it unless allow_code is set
+
+allow-error not evaluating saved expression
+allow-error unknown type
+allow-error unknown column class
+open-file tests/vds/code.vds

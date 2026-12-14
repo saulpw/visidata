@@ -54,6 +54,7 @@ class GitStatus(GitSheet):
         Column('modtime', type=date, getter=lambda c,r: modtime(r)),
     ]
     nKeys = 1
+    _ordering = [('modtime', True)]
 
     colorizers = [
         CellColorizer(3, 'color_git_staged_mod',   lambda s,c,r,v: r and c and c.name == 'staged' and s.git_status(r).status[0] == 'M'), # staged mod
@@ -144,8 +145,6 @@ class GitStatus(GitSheet):
                 self._cachedStatus[fn] = AttrDict(status='$$')
             cs = self._cachedStatus[fn]
             cs.dels = '+%s/-%s' % (adds, dels)
-
-        self.orderBy(None, self.columns[-1], reverse=True)
 
         self.recalc()  # erase column caches
 

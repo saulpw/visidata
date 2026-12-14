@@ -78,6 +78,7 @@ def open_vdsql(vd, p, filetype=None):
                                ibis_conpool=IbisConnectionPool(p), sheet_type=IbisTableSheet)
 
 
+open_vdsql.opensUrls = True
 vd.open_ibis = vd.open_vdsql
 vd.openurl_sqlite = vd.open_vdsql
 
