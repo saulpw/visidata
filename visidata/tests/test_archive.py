@@ -39,10 +39,16 @@ def test_nested_tar_member_csv_gz(tmp_path, monkeypatch):  #3212
 
 
 
+@pytest.fixture
+def overwrite_n():
+    vd.options.overwrite = 'n'
+    yield
+    vd.options.overwrite = 'c'
+
+
 @pytest.mark.parametrize('member', ['existing.txt', '../existing.txt', 'sub/../existing.txt'])
-def test_extract_zip_no_overwrite(tmp_path, monkeypatch, member):
+def test_extract_zip_no_overwrite(tmp_path, monkeypatch, overwrite_n, member):
     monkeypatch.setattr(vd, 'execAsync', lambda func, *args, sheet=None, **kwargs: func(*args, **kwargs))
-    monkeypatch.setattr(vd.options, 'overwrite', 'n')
     dest = tmp_path/'dest'
     dest.mkdir()
     (dest/'existing.txt').write_bytes(b'sentinel\n')
