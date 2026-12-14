@@ -62,3 +62,28 @@ def test_extract_zip_no_overwrite(tmp_path, monkeypatch, overwrite_n, member):
         vs.extract(vs.rows[0], path=visidata.Path(str(dest)))
     assert (dest/'existing.txt').read_bytes() == b'sentinel\n'
     assert not (dest/'sub').exists()
+
+
+@pytest.mark.parametrize('unsafe', [False, True])
+def test_sysopen_zip_member_opens_temp_copy(tmp_path, monkeypatch, unsafe):
+    victim = tmp_path/'victim.txt'
+    victim.write_bytes(b'ORIGINAL\n')
+    member = str(victim) if unsafe else 'normal.txt'
+    with zipfile.ZipFile(tmp_path/'in.zip', 'w') as zf:
+        zf.writestr(member, b'ZIP content\n')
+    opened = []
+    def editor(path):
+        opened.append((str(path), open(path).read()))
+        with open(path, 'a') as fp:
+            fp.write('EDITED\n')
+    monkeypatch.setattr(vd, 'launchEditor', editor)
+    vs = _load(ZipSheet('in', source=visidata.Path(str(tmp_path/'in.zip'))))
+    if unsafe:
+        with pytest.raises(ExpectedException):
+            vs.sysopen_row(vs.rows[0])
+        assert opened == []
+    else:
+        vs.sysopen_row(vs.rows[0])
+        assert len(opened) == 1 and opened[0][1] == 'ZIP content\n'
+        assert not opened[0][0].startswith(str(tmp_path))
+    assert victim.read_bytes() == b'ORIGINAL\n'

@@ -102,21 +102,25 @@ Commands:
     def sysopen_row(self, row):
         'Extract file in row to tempdir and launch $EDITOR.  Modifications will be discarded.'
         with vd.TempDir() as tempdir:
-            self.zfp.extract(member=row[0], path=tempdir)
-            vd.launchExternalEditorPath(Path(tempdir)/row[0].filename)
+            vd.launchExternalEditorPath(self.extract_member(row[0], tempdir))
 
     @asyncthread
     def extract_async(self, *rows, path=None):
         'Extract rows to *path*, without confirmation.'
         for r, _ in Progress(rows):
-            outpath = self.extract_path(r, path)  # write exactly the path checked by extract()
-            if r.is_dir():
-                os.makedirs(outpath, exist_ok=True)
-            else:
-                os.makedirs(outpath.parent, exist_ok=True)
-                with self.openZipFile(self.zfp, r) as fpin, open(outpath, mode='wb') as fpout:
-                    shutil.copyfileobj(fpin, fpout)
+            self.extract_member(r, path)
             vd.status(f'extracted {r.filename}')
+
+    def extract_member(self, member, path):
+        'Write zip *member* to the path checked by extract_path() and return that Path.'
+        outpath = self.extract_path(member, path)
+        if member.is_dir():
+            os.makedirs(outpath, exist_ok=True)
+        else:
+            os.makedirs(outpath.parent, exist_ok=True)
+            with self.openZipFile(self.zfp, member) as fpin, open(outpath, mode='wb') as fpout:
+                shutil.copyfileobj(fpin, fpout)
+        return outpath
 
     @property
     def zfp(self):
