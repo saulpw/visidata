@@ -1,5 +1,29 @@
 # VisiData version history
 
+# v3.5.1 (2026-12-14)
+
+Thanks to @daviewales, @chiliec, and @ackalker for reports and contributions.
+
+## Security
+
+- [vds] opening a `.vds` no longer runs code from it: expression columns load with their saved values, and only VisiData column classes and registered types are restored, unless the new `allow_code` option is set (`--allow-code`).  A crafted `.vds` could run arbitrary Python on open.  CVE pending, reported by @gistrec.
+- [options] `allow_code` (default off) now gates every format that can carry code, including pickle in the numpy and pandas loaders; `npy_allow_pickle` and `pandas_allow_pickle` are deprecated.
+- [archive] zip extraction checks and writes the same path, so a member named `../x` can no longer replace an existing file in the destination without the overwrite confirmation (or despite `--overwrite=n`).  Members that resolve outside the destination are refused.  CVE pending, reported by @AGMD-RBLX.
+- [archive] `Ctrl+O` (sysopen-row) on a zip member opens the extracted temp copy; a member with an absolute or `../` name is refused, where it used to open the real file at that path in `$EDITOR`.  CVE pending, reported by @mamba666uyee.
+
+## Improvements
+
+- [xlsx] load `.xls` and `.xlsx` from archives and compressed files @daviewales (#2557)
+- [unzip_http] vendor unzip-http 0.9: send default request headers, so Wayback Machine zip URLs load
+
+## Bugfixes
+
+- [batch] exit nonzero when the `-o` save fails @chiliec (#3276)
+- [open] `-f <filetype>` with a remote url fetches it again for file loaders like csv; regression in 3.4 (#3278)
+- [xlsx] `-o -` writes to stdout instead of creating a file named `-` (#2557)
+- [vimcompat] move `save-cmdlog` to `g Ctrl+D`, so `Ctrl+D` is half-page down (#3279)
+- [vgit] don't crash on `vd -f git .`; status bar shows the branch and in-progress operations, including in linked worktrees @ackalker
+
 # v3.5 (2026-10-27)
 
 Thanks to @midichef for bugfixes and reviews, and to @VXNCXNX, @danielwe, @chutzimir, @mpr1255, @horizonbymuneeb, @chiliec, @dacodas, @maxfain, and @khughitt for their contributions.
