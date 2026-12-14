@@ -40,8 +40,11 @@
 7. Merge `develop` to stable
 
 14. motd
-    a. Upload new motd for new version.
-    b. Test that VisiData downloads motd.
+    a. Upload new motd for new version.  `vd` fetches `visidata.org/motd-<version>`, which redirects to the `motd.visidata.org` S3 bucket (CloudFront in front).  The file is usually a copy of the previous one, and each object needs a public-read ACL (the bucket has no policy):
+
+           aws s3 cp s3://motd.visidata.org/motd-<prev> s3://motd.visidata.org/motd-<version> --content-type text/plain --acl public-read
+
+    b. Test that VisiData downloads motd: `curl -L https://visidata.org/motd-<version>` returns the quotes, not 403.  Overwriting a motd that has already been served also needs a CloudFront invalidation.
 
 
 8. Merge `stable` back into other branches
@@ -55,7 +58,7 @@
 
 10. Push `stable` to pypi
 
-    Pushing the `v#.#.#` tag (step 12) runs `.github/workflows/publish.yml`, which builds with `make dist` and publishes via PyPI trusted publishing.
+    Pushing the `v#.#.#` tag (step 12) runs `.github/workflows/publish.yml`, which builds with `make dist` and publishes via PyPI trusted publishing.  The job waits on the `pypi` environment: a required reviewer approves it in the run's "Review deployments".
 
     Local fallback (needs `build`, `twine`, groff, man-db, and a `~/.pypirc`): `make upload`.  `make dist` alone builds and checks without uploading; it fails if the wheel or sdist lacks `visidata/man/vd.1` or `vd.txt` (#3189).
 
