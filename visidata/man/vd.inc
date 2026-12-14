@@ -1,4 +1,4 @@
-.Dd October 27, 2026
+.Dd December 14, 2026
 .Dt vd \&1 "Quick Reference Guide"
 .Os Linux/MacOS
 .
