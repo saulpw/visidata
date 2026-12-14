@@ -145,6 +145,12 @@ def gitRootPath(self):
 
 
 @GitSheet.lazy_property
+def gitDir(self):
+    'Return Path of the git dir (.git/, or the per-worktree dir in a linked worktree)'
+    return Path(self.git('rev-parse', '--absolute-git-dir').strip())
+
+
+@GitSheet.lazy_property
 def branch(self):
     return self.git('rev-parse', '--abbrev-ref', 'HEAD').strip()
 
