@@ -93,6 +93,7 @@ setup(
         "visidata.features",
         "visidata.experimental",
         "visidata.experimental.noahs_tapestry",
+        "visidata.experimental.daw",
         "visidata.apps",
         "visidata.apps.vgit",
         "visidata.apps.vdsql",
