@@ -6,10 +6,10 @@ Thanks to @daviewales, @chiliec, and @ackalker for reports and contributions.
 
 ## Security
 
-- [vds] opening a `.vds` no longer runs code from it: expression columns load with their saved values, and only VisiData column classes and registered types are restored, unless the new `allow_code` option is set (`--allow-code`).  A crafted `.vds` could run arbitrary Python on open.  CVE pending, reported by @gistrec.
+- [vds] opening a `.vds` no longer runs code from it: expression columns load with their saved values, and only VisiData column classes and registered types are restored, unless the new `allow_code` option is set (`--allow-code`).  A crafted `.vds` could run arbitrary Python on open.  GHSA-mjrv-h47f-jf3g, reported by @gistrec.
 - [options] `allow_code` (default off) now gates every format that can carry code, including pickle in the numpy and pandas loaders; `npy_allow_pickle` and `pandas_allow_pickle` are deprecated.
-- [archive] zip extraction checks and writes the same path, so a member named `../x` can no longer replace an existing file in the destination without the overwrite confirmation (or despite `--overwrite=n`).  Members that resolve outside the destination are refused.  CVE pending, reported by @AGMD-RBLX.
-- [archive] `Ctrl+O` (sysopen-row) on a zip member opens the extracted temp copy; a member with an absolute or `../` name is refused, where it used to open the real file at that path in `$EDITOR`.  CVE pending, reported by @mamba666uyee.
+- [archive] zip extraction checks and writes the same path, so a member named `../x` can no longer replace an existing file in the destination without the overwrite confirmation (or despite `--overwrite=n`).  Members that resolve outside the destination are refused.  GHSA-r2hw-29w5-wqxv, reported by @AGMD-RBLX.
+- [archive] `Ctrl+O` (sysopen-row) on a zip member opens the extracted temp copy; a member with an absolute or `../` name is refused, where it used to open the real file at that path in `$EDITOR`.  GHSA-2frg-94vp-97p8, reported by @mamba666uyee.
 
 ## Improvements
 
@@ -30,7 +30,7 @@ Thanks to @midichef for bugfixes and reviews, and to @VXNCXNX, @danielwe, @chutz
 
 ## Security
 
-- [pandas] `.pickle` files are no longer loaded unless the new `pandas_allow_pickle` option is set (default off).  Unpickling runs arbitrary code from the file, so opening an untrusted `.pickle` could execute it.  CVE pending, reported by @Santoshkumarpuppala.
+- [pandas] `.pickle` files are no longer loaded unless the new `pandas_allow_pickle` option is set (default off).  Unpickling runs arbitrary code from the file, so opening an untrusted `.pickle` could execute it.  GHSA-hh4m-g9pg-hm3q, reported by @Santoshkumarpuppala.
 - [unzip_http] refuse zip members whose path resolves outside the extraction directory (Zip Slip).  CVE-2026-41958, reported by @MaxFreedomPollard, and independently by @robsherw of Cisco Talos and six others.  Also fixed in unzip-http 0.8.
 - [eml] refuse attachment filenames that resolve outside the extraction directory in `gx` (path traversal).  CVE-2026-42532, reported by @robsherw of Cisco Talos (TALOS-2026-2415).
 
