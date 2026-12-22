@@ -1,0 +1,9 @@
+# visidatarc for the vd-explore skill; bin/vdx loads ./visidatarc, or pass --config
+
+# Browser-like User-Agent so URLs from sites that 403 vd's default
+# (Wikipedia, many CDN-fronted sites) load instead of failing.
+options.http_req_headers = {
+    'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+}
+
+import visidata.experimental.corr_matrix

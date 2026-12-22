@@ -137,6 +137,9 @@ Use this when investigating or optimizing performance issues.
 - Analyzing profiling results
 - Optimization workflow
 
+### [dev/INTROSPECT.md](dev/INTROSPECT.md) - Checking Loaded Features
+Use this when checking whether an option or feature is registered, or whether the command server is listening.
+
 ### [dev/OPTIONS.md](dev/OPTIONS.md) - Options System
 Use this when working with options, adding new options, or understanding how configuration resolves.
 - Resolution chain (instance → class → global → default)
