@@ -29,7 +29,7 @@ Do all the work there.  Run `python3 -m visidata` and `dev/guide-check.py` from 
 
 Read these first:
 
-- `CLAUDE.md`, `AGENTS.md`, `dev/DOCS.md` (especially "Guides"), `docs/api/style.rst`, `dev/GIT.md`, `dev/ai-levels.md`.
+- `AGENTS.md`, `dev/DOCS.md` (especially "Guides"), `docs/api/style.rst`, `dev/GIT.md`, `dev/ai-levels.md`.
 - `visidata/guide.py`: the guide's line in `guides_list` gives its title, and a trailing `#` comment there is part of the spec.
 - Exemplar guides in `visidata/guides/`: `SortGuide.md`, `SelectionGuide.md`, `ColumnsGuide.md`, `ClipboardGuide.md`, `ErrorsSheet.md`.  Match their length and density.
 
