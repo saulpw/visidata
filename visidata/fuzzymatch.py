@@ -284,11 +284,13 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
         inGap = False
         Tsub = T[f : lastIdx + 1]
         Bsub = B[f:][: len(Tsub)]
-        H[row + f - f0 - 1] = 0
+        left = row + f - f0 - 1  # index into H of the cell to the left
+        diag = left - width      # index into H and C of the cell diagonally up-left
+        H[left] = 0
         for off, char in enumerate(Tsub):
-            Cdiag = C[row + f - f0 - 1 - width :][: len(Tsub)]
-            Hleft = H[row + f - f0 - 1 :][: len(Tsub)]
-            Hdiag = H[row + f - f0 - 1 - width :][: len(Tsub)]
+            Cdiag = C[diag:][: len(Tsub)]
+            Hleft = H[left:][: len(Tsub)]
+            Hdiag = H[diag:][: len(Tsub)]
             col = off + f
             s1, s2, consecutive = 0, 0, 0
 
@@ -313,13 +315,13 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
                     consecutive = 0
                 else:
                     s1 += b
-            C[row + f - f0 + off] = consecutive
+            C[left + off + 1] = consecutive
 
             inGap = s1 < s2
             score = max(max(s1, s2), 0)
             if pidx == patternLength - 1 and score > maxScore:
                 maxScore, maxScorePos = score, col
-            H[row + f - f0 + off] = score
+            H[left + off + 1] = score
 
     if DEBUG:
         debugV2(T, pattern, F, lastIdx, H, C)
