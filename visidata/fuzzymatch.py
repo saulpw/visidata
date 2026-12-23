@@ -181,6 +181,9 @@ class MatchResult:
     positions: 'list[int]'
 
 
+_charClasses = {chr(i): charClassOfAscii(chr(i)) for i in range(256) if charClassOfAscii(chr(i)) != charNonWord}
+_bonuses = [[bonusFor(prevClass, class_) for class_ in range(7)] for prevClass in range(7)]
+
 def _fuzzymatch(target: str, pattern: str) -> MatchResult:
     '''Fuzzy string matching algorithm.
 
@@ -226,8 +229,8 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
     H0sub, C0sub, Bsub = H0[idx:], C0[idx:], B[idx:]
 
     for off, char in enumerate(Tsub):
-        class_ = charClassOfAscii(char)
-        bonus = bonusFor(prevClass, class_)
+        class_ = _charClasses.get(char, charNonWord)
+        bonus = _bonuses[prevClass][class_]
         Bsub[off] = bonus
         prevClass = class_
 
@@ -391,9 +394,10 @@ def fuzzymatch(vd, haystack:"list[dict[str, str]]", needles:"list[str]", case_se
                 if mr.score > 0:
                     match.setdefault(k, []).append(mr)
                     positions |= set(mr.positions)
-            formatted_hay[k] = _format_match(v, positions)
+            formatted_hay[k] = (v, positions)
 
         if match:
+            formatted_hay = {k: _format_match(v, positions) for k, (v, positions) in formatted_hay.items()}  # only format the matches
             # square to prefer larger scores in a single haystack
             score = int(sum([mr.score**2 for mrs in match.values() for mr in mrs]))
             matches.append(CombinedMatch(score=score, formatted=formatted_hay, match=h))
