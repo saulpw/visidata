@@ -283,26 +283,23 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
         row = pidx * width
         inGap = False
         Tsub = T[f : lastIdx + 1]
-        Bsub = B[f:][: len(Tsub)]
+        Bsub = B[f : lastIdx + 1]
         left = row + f - f0 - 1  # index into H of the cell to the left
         diag = left - width      # index into H and C of the cell diagonally up-left
         H[left] = 0
         for off, char in enumerate(Tsub):
-            Cdiag = C[diag:][: len(Tsub)]
-            Hleft = H[left:][: len(Tsub)]
-            Hdiag = H[diag:][: len(Tsub)]
             col = off + f
             s1, s2, consecutive = 0, 0, 0
 
             if inGap:
-                s2 = Hleft[off] + scoreGapExtension
+                s2 = H[left + off] + scoreGapExtension
             else:
-                s2 = Hleft[off] + scoreGapStart
+                s2 = H[left + off] + scoreGapStart
 
             if pchar == char:
-                s1 = Hdiag[off] + scoreMatch
+                s1 = H[diag + off] + scoreMatch
                 b = Bsub[off]
-                consecutive = Cdiag[off] + 1
+                consecutive = C[diag + off] + 1
                 if consecutive > 1:
                     fb = B[col - consecutive + 1]
                     # Break consecutive chunk
