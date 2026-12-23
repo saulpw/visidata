@@ -40,11 +40,15 @@
 7. Merge `develop` to stable
 
 14. motd
-    a. Upload new motd for new version.  `vd` fetches `visidata.org/motd-<version>`, which redirects to the `motd.visidata.org` S3 bucket (CloudFront in front).  The file is usually a copy of the previous one, and each object needs a public-read ACL (the bucket has no policy):
+    a. Add `motd/motd-<version>` for the new version and the next dev version (usually a copy of the previous one); update the message in older versions' files.
+    b. First time only: install awscli, and add a `motd-visidata-org` profile to `~/.aws/credentials`, with an access key that can write to the `motd.visidata.org` S3 bucket (never commit the keys):
 
-           aws s3 cp s3://motd.visidata.org/motd-<prev> s3://motd.visidata.org/motd-<version> --content-type text/plain --acl public-read
+        [motd-visidata-org]
+        aws_access_key_id = <access key id>
+        aws_secret_access_key = <secret access key>
 
-    b. Test that VisiData downloads motd: `curl -L https://visidata.org/motd-<version>` returns the quotes, not 403.  Overwriting a motd that has already been served also needs a CloudFront invalidation.
+    c. Upload with `dev/upload-motd.sh` (`-n` for a dry run; name files to upload only those).  `vd` fetches `visidata.org/motd-<version>`, which redirects to the `motd.visidata.org` S3 bucket (CloudFront in front).  Each object needs a public-read ACL (the bucket has no policy); the script sets it.
+    d. Test that VisiData downloads motd: `curl -L https://visidata.org/motd-<version>` returns the motd, not 403.  Overwriting a motd that has already been served also needs a CloudFront invalidation.
 
 
 8. Merge `stable` back into other branches
