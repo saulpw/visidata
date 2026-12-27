@@ -69,6 +69,8 @@ def inputPalette(sheet, prompt, items,
 
     #state variables for navigating display of matches
     prev_value = None
+    prev_words = None
+    matches = []
     tabitem = -1
     offset = 0
     def reset_display():
@@ -82,7 +84,7 @@ def inputPalette(sheet, prompt, items,
         tabitem = (tabitem + n) % nitems
 
     def _draw_palette(value):
-        nonlocal prev_value, h, w
+        nonlocal prev_value, prev_words, matches, h, w
         words = value.split()
         if value != prev_value:
             reset_display()
@@ -101,7 +103,10 @@ def inputPalette(sheet, prompt, items,
 
         unuseditems = [item for item in items if item[value_key] not in finished_words]
 
-        matches = vd.fuzzymatch(unuseditems, unfinished_words)
+        # search only when the words change, not for keys like Tab, PgDn, or a trailing space
+        if (finished_words, unfinished_words) != prev_words:
+            prev_words = (finished_words, unfinished_words)
+            matches = vd.fuzzymatch(unuseditems, unfinished_words)
 
         h = h or sheet.windowHeight
         w = w or min(100, sheet.windowWidth)
