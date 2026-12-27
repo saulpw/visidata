@@ -181,6 +181,9 @@ class MatchResult:
     positions: 'list[int]'
 
 
+_charClasses = {chr(i): charClassOfAscii(chr(i)) for i in range(256) if charClassOfAscii(chr(i)) != charNonWord}
+_bonuses = [[bonusFor(prevClass, class_) for class_ in range(7)] for prevClass in range(7)]
+
 def _fuzzymatch(target: str, pattern: str) -> MatchResult:
     '''Fuzzy string matching algorithm.
 
@@ -226,8 +229,8 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
     H0sub, C0sub, Bsub = H0[idx:], C0[idx:], B[idx:]
 
     for off, char in enumerate(Tsub):
-        class_ = charClassOfAscii(char)
-        bonus = bonusFor(prevClass, class_)
+        class_ = _charClasses.get(char, charNonWord)
+        bonus = _bonuses[prevClass][class_]
         Bsub[off] = bonus
         prevClass = class_
 
@@ -283,24 +286,23 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
         row = pidx * width
         inGap = False
         Tsub = T[f : lastIdx + 1]
-        Bsub = B[f:][: len(Tsub)]
-        H[row + f - f0 - 1] = 0
+        Bsub = B[f : lastIdx + 1]
+        left = row + f - f0 - 1  # index into H of the cell to the left
+        diag = left - width      # index into H and C of the cell diagonally up-left
+        H[left] = 0
         for off, char in enumerate(Tsub):
-            Cdiag = C[row + f - f0 - 1 - width :][: len(Tsub)]
-            Hleft = H[row + f - f0 - 1 :][: len(Tsub)]
-            Hdiag = H[row + f - f0 - 1 - width :][: len(Tsub)]
             col = off + f
             s1, s2, consecutive = 0, 0, 0
 
             if inGap:
-                s2 = Hleft[off] + scoreGapExtension
+                s2 = H[left + off] + scoreGapExtension
             else:
-                s2 = Hleft[off] + scoreGapStart
+                s2 = H[left + off] + scoreGapStart
 
             if pchar == char:
-                s1 = Hdiag[off] + scoreMatch
+                s1 = H[diag + off] + scoreMatch
                 b = Bsub[off]
-                consecutive = Cdiag[off] + 1
+                consecutive = C[diag + off] + 1
                 if consecutive > 1:
                     fb = B[col - consecutive + 1]
                     # Break consecutive chunk
@@ -313,13 +315,13 @@ def _fuzzymatch(target: str, pattern: str) -> MatchResult:
                     consecutive = 0
                 else:
                     s1 += b
-            C[row + f - f0 + off] = consecutive
+            C[left + off + 1] = consecutive
 
             inGap = s1 < s2
             score = max(max(s1, s2), 0)
             if pidx == patternLength - 1 and score > maxScore:
                 maxScore, maxScorePos = score, col
-            H[row + f - f0 + off] = score
+            H[left + off + 1] = score
 
     if DEBUG:
         debugV2(T, pattern, F, lastIdx, H, C)
@@ -370,6 +372,11 @@ def _format_match(s, positions):
             out[j] = escape_vdcode('[')
     return "".join(out)
 
+def _lower(s):
+    '''Return lowercase *s* with the same length, so that indices into the result are also valid for *s*.'''
+    return s.replace('\u0130', 'i').lower()  # U+0130 (I with dot above) is the only character that lower() lengthens
+
+
 CombinedMatch = collections.namedtuple('CombinedMatch', 'score formatted match')
 
 
@@ -377,7 +384,7 @@ CombinedMatch = collections.namedtuple('CombinedMatch', 'score formatted match')
 def fuzzymatch(vd, haystack:"list[dict[str, str]]", needles:"list[str]", case_sensitive=False) -> "list[CombinedMatch]":
     '''Perform matching that is case-insensitive by default. Return sorted list of matching dict values in haystack, augmenting the input dicts with _score:int and _positions:dict[k,set[int]] where k is each non-_ key in the haystack dict. Set *case_sensitive* to match case.'''
     if not case_sensitive:
-        needles = [ p.lower() for p in needles]
+        needles = [_lower(p) for p in needles]
     matches = []
     for h in haystack:
         match = {}
@@ -386,15 +393,16 @@ def fuzzymatch(vd, haystack:"list[dict[str, str]]", needles:"list[str]", case_se
             if k[0] == '_': continue
             positions = set()
             v = str(v) if v is not None else ''
-            v_match = v if case_sensitive else v.lower()
+            v_match = v if case_sensitive else _lower(v)
             for p in needles:
                 mr = _fuzzymatch(v_match, p)
                 if mr.score > 0:
                     match.setdefault(k, []).append(mr)
                     positions |= set(mr.positions)
-            formatted_hay[k] = _format_match(v, positions)
+            formatted_hay[k] = (v, positions)
 
         if match:
+            formatted_hay = {k: _format_match(v, positions) for k, (v, positions) in formatted_hay.items()}  # only format the matches
             # square to prefer larger scores in a single haystack
             score = int(sum([mr.score**2 for mrs in match.values() for mr in mrs]))
             matches.append(CombinedMatch(score=score, formatted=formatted_hay, match=h))
@@ -436,3 +444,11 @@ def test_fuzzymatch(vd):
     results = vd.fuzzymatch(haystack, ['save'])
     assert len(results) > 0
     assert results[0].match['longname'] == 'save-sheet'
+
+    # match positions must be correct after a character that lower() lengthens
+    for needle in ['b', 'B']:
+        results = vd.fuzzymatch([dict(name='\u0130b')], [needle])
+        assert results[0].formatted['name'] == '\u0130[:match]b[/]'
+    for needle in ['i', '\u0130']:
+        results = vd.fuzzymatch([dict(name='\u0130b')], [needle])
+        assert results[0].formatted['name'] == '[:match]\u0130[/]b'
