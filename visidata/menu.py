@@ -462,7 +462,7 @@ def runMenu(vd):
                 break
 
         elif k in ['Right', 'l']:
-            if currentItem.menus and sheet.activeMenuItems[1] != 0:  # not first item
+            if currentItem.menus:
                 sheet.activeMenuItems.append(0)
             else:
                 sheet.activeMenuItems = [sheet.activeMenuItems[0]+1, 0]
