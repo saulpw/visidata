@@ -119,7 +119,7 @@ def parse_header_links(link_header):
 
         for param in params.split(';'):
             if '=' in param:
-                key, value = param.split('=')
+                key, value = param.split('=', maxsplit=1)
                 key = key.strip(quote_space)
                 value = value.strip(quote_space)
                 link[key] = value
